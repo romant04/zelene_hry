@@ -6,7 +6,7 @@
 	import { auth, updateUserState } from '../../stores/auth';
 	import { navigating } from '$app/state';
 	import Toast from './components/toast.svelte';
-	import { onDestroy, onMount, setContext } from 'svelte';
+	import { onMount } from 'svelte';
 	import type { Socket } from 'socket.io-client';
 	import { createNotificationSocket } from '$lib/socket';
 	import { clearSocket } from '../../utils/socket';
@@ -38,33 +38,43 @@
 		});
 
 		if (res.ok) {
-			const data = await res.json();
-			console.log(data);
-			updateNotifications(data);
+			updateNotifications(await res.json());
 		}
 	}
-	$effect(() => {
-		if (!notificationSocket && $auth.data?.id) {
-			notificationSocket = createNotificationSocket($auth.data.id);
-			setContext('notificationSocket', notificationSocket);
 
+	// Notifications sent while the socket was down (sleeping tab, network drop) are only in the DB
+	function handleVisibilityChange() {
+		if (document.visibilityState === 'visible') {
+			if (notificationSocket && !notificationSocket.connected) notificationSocket.connect();
 			fetchNotifications();
-
-			notificationSocket.on('receiveNotification', (notification: Notification) => {
-				if ($notifications.some((n) => n.notificationId === notification.notificationId)) {
-					return; // Ignore duplicate notifications
-				}
-
-				updateNotifications([...$notifications, notification]);
-			});
 		}
-	});
+	}
 
-	onDestroy(() => {
-		if (notificationSocket) {
-			clearSocket(notificationSocket);
-			setContext('notificationSocket', null);
-		}
+	// Only the id, so unrelated auth updates don't recreate the socket
+	let userId = $derived($auth.data?.id);
+
+	$effect(() => {
+		if (!userId) return;
+
+		const socket = createNotificationSocket(userId);
+		notificationSocket = socket;
+
+		// Fires on the first connect and on every reconnect
+		socket.on('connect', fetchNotifications);
+		socket.on('receiveNotification', (notification: Notification) => {
+			notifications.update((current) =>
+				current.some((n) => n.notificationId === notification.notificationId)
+					? current // Ignore duplicate notifications
+					: [...current, notification]
+			);
+		});
+		document.addEventListener('visibilitychange', handleVisibilityChange);
+
+		return () => {
+			document.removeEventListener('visibilitychange', handleVisibilityChange);
+			clearSocket(socket);
+			notificationSocket = null;
+		};
 	});
 </script>
 

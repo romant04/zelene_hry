@@ -1,6 +1,6 @@
 import { Server, Socket } from "socket.io";
 import { Notification, NotificationInput } from "../types/notificationMessage";
-import { getClientId } from "../utils/getClient";
+import { getClientIds } from "../utils/getClient";
 
 const NAMESPACE = "/notification";
 
@@ -31,14 +31,14 @@ export function setupNotificationNamespace(io: Server) {
 
 export async function notifyUser(io: Server, notification: Notification) {
   const recipientId = notification.user.id;
-  const recipientSocketId = await getClientId(io, NAMESPACE, recipientId);
+  const recipientSocketIds = await getClientIds(io, NAMESPACE, recipientId);
 
-  if (!recipientSocketId) {
+  if (recipientSocketIds.length === 0) {
     return;
   }
 
   io.of(NAMESPACE)
-    .to(recipientSocketId)
+    .to(recipientSocketIds)
     .emit("receiveNotification", notification);
 }
 

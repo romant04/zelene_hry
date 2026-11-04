@@ -69,6 +69,7 @@ export function setupChatroomNamespace(io: Server) {
                 username: data.message.sender.username,
               },
             ),
+            roomId,
           );
         }
       },

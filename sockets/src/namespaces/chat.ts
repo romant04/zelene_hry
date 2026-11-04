@@ -52,6 +52,7 @@ export function setupChatNamespace(io: Server) {
             "system.newDm",
             { username: message.sender.username },
           ),
+        roomId,
       );
     });
 
