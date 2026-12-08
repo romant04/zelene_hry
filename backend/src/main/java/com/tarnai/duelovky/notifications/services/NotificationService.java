@@ -6,12 +6,19 @@ import com.tarnai.duelovky.notifications.entity.Notification;
 import com.tarnai.duelovky.notifications.repositories.NotificationRepository;
 import com.tarnai.duelovky.users.entity.Account;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 
 @Service
 public class NotificationService {
+    // Unread notifications older than this are dropped by the cleanup job
+    private static final Duration RETENTION = Duration.ofDays(30);
+
     private final NotificationRepository notificationRepository;
 
     @Autowired
@@ -24,26 +31,23 @@ public class NotificationService {
     }
 
     public List<NotificationDto> getAllUserNotifications(Account user) {
-        return notificationRepository.findAll().stream()
-                .filter(n -> n.getUser().getId().equals(user.getId()) && !n.getIsRead())
+        return notificationRepository.findByUser_IdAndIsReadFalseOrderByCreatedAtDesc(user.getId()).stream()
                 .map(NotificationDto::new)
                 .toList();
     }
 
-    public void acknowledgeNotification(Long notificationId) {
-        Notification notification = notificationRepository.findById(notificationId)
-                .orElseThrow(() -> new IllegalArgumentException("Notification not found!"));
-
-        notification.setIsRead(true);
-        notificationRepository.save(notification);
+    // Read notifications are never shown again, so acknowledging deletes the row instead of keeping it forever
+    public boolean acknowledgeNotification(Long notificationId, Account user) {
+        return notificationRepository.deleteByIdForUser(notificationId, user.getId()) > 0;
     }
 
     public void acknowledgeAllNotificationsForUser(Account user) {
-        List<Notification> notifications = notificationRepository.findAll().stream()
-                .filter(n -> n.getUser().getId().equals(user.getId()) && !n.getIsRead())
-                .toList();
+        notificationRepository.deleteAllForUser(user.getId());
+    }
 
-        notifications.forEach(n -> n.setIsRead(true));
-        notificationRepository.saveAll(notifications);
+    // Hourly; also purges rows marked read before acknowledging started deleting them
+    @Scheduled(fixedRate = 60 * 60 * 1000, initialDelay = 60 * 1000)
+    public void cleanupNotifications() {
+        notificationRepository.deleteReadOrOlderThan(Date.from(Instant.now().minus(RETENTION)));
     }
 }

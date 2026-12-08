@@ -68,11 +68,10 @@ public class NotificationController {
             throw new IllegalArgumentException("User not found!");
         }
 
-        if (notificationService.getAllUserNotifications(user.get()).stream().noneMatch(n -> n.getNotificationId().equals(notificationId))) {
+        if (!notificationService.acknowledgeNotification(notificationId, user.get())) {
             throw new IllegalArgumentException("Notification not found for this user!");
         }
 
-        notificationService.acknowledgeNotification(notificationId);
         return ResponseEntity.ok().build();
     }
 

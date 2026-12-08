@@ -44,7 +44,7 @@
 
 <div class="h-full">
 	<HpHero />
-	<div class="container mx-auto pt-24" id="hry">
+	<div class="container !pl-3 !pr-3 mx-auto pt-24" id="hry">
 		<div class="flex flex-col gap-1">
 			<h2 class="font-heading text-4xl md:text-5xl font-semibold tracking-wide">
 				{t('home.onlineGames')}
@@ -67,5 +67,35 @@
 				/>
 			{/each}
 		</div>
+
+		<section id="podpora" class="relative mt-28 pb-24 flex flex-col md:gap-8 gap-4">
+			<div
+				class="absolute bg-primary-700 z-[-1] w-[calc(100vw+50%)] h-[calc(100%+48px)] -top-12 -left-1/2"
+			></div>
+			<div class="flex flex-col gap-1">
+				<h2 class="font-heading text-4xl md:text-5xl font-semibold tracking-wide">
+					{t('home.supportTitle')}
+				</h2>
+				<p
+					class="text-md sm:text-lg md:text-xl leading-tight md:leading-[32px] md:mt-2 max-w-[900px]"
+				>
+					{@html t('home.supportDescription')}
+				</p>
+			</div>
+
+			<div
+				class="w-full min-w-0 mx-auto rounded-md sm:bg-tertiary-600 sm:p-3 sm:shadow-2xl sm:shadow-black/60"
+			>
+				<div class="overflow-hidden rounded bg-white">
+					<iframe
+						id="kofiframe"
+						src="https://ko-fi.com/romantarnai/?hidefeed=true&widget=true&embed=true"
+						class="block h-[720px] w-full border-0"
+						title={t('home.supportIframeTitle')}
+						loading="lazy"
+					></iframe>
+				</div>
+			</div>
+		</section>
 	</div>
 </div>

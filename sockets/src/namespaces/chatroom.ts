@@ -6,7 +6,9 @@ import { Chatroom } from "../types/chat";
 import { createNotification } from "./notification";
 import { deliverToUser } from "../utils/deliverToUser";
 
-const users = new Map<number, User>();
+// Members per chatroom (key = chatId). Must be per room, otherwise every message
+// would be delivered/notified to everyone who ever opened any chatroom.
+const membersByChat = new Map<number, Map<number, User>>();
 const NAMESPACE = "/chatroom";
 export function setupChatroomNamespace(io: Server) {
   const chatroomNamespace = io.of("/chatroom");
@@ -16,17 +18,15 @@ export function setupChatroomNamespace(io: Server) {
     const chatId = socket.handshake.auth?.chatId;
     const usr: User[] = socket.handshake.auth?.users;
 
-    if (usr) {
-      // We need to do everytime someone joins, because at the time the list of members can change
-      usr.forEach((u: User) => {
-        users.set(u.id, u);
-      });
-    }
-
     if (!user || !chatId) {
       console.log("Missing userId or chatId, disconnecting...");
       socket.disconnect();
       return;
+    }
+
+    if (usr) {
+      // Replace on every join, because the list of members can change in the meantime
+      membersByChat.set(chatId, new Map(usr.map((u: User) => [u.id, u])));
     }
 
     socket.data.userId = user.id;
@@ -51,7 +51,8 @@ export function setupChatroomNamespace(io: Server) {
         // We notify the sender everytime
         chatroomNamespace.to(userSocketId).emit("receiveMessage", data);
 
-        for (const [id, _] of users) {
+        const members = membersByChat.get(chatId) ?? new Map<number, User>();
+        for (const [id, _] of members) {
           if (id === user.id) {
             continue; // Skip the sender
           }

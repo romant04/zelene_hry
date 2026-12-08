@@ -25,7 +25,12 @@ const en: TranslationSchema = {
 		explore: 'Explore',
 		onlineGames: 'Online games',
 		onlineGamesDescription:
-			'Play online against other people or challenge your<br />friends to a duel'
+			'Play online against other people or challenge your<br />friends to a duel',
+		supportTitle: 'Support Duelovky',
+		supportDescription:
+			'Duelovky is free to play with no annoying fees. If you enjoy it, you can support further development with a small tip.',
+		supportButton: 'Support on Ko-fi',
+		supportIframeTitle: 'Support romantarnai on Ko-fi'
 	},
 	auth: {
 		loginTitle: 'Duelovky | Sign in',

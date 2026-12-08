@@ -23,7 +23,12 @@ const cs = {
 		explore: 'Prozkoumat',
 		onlineGames: 'Online hry',
 		onlineGamesDescription:
-			'Hrej online proti ostatním lidem a nebo vyzvi své<br />kamarády na duel'
+			'Hrej online proti ostatním lidem a nebo vyzvi své<br />kamarády na duel',
+		supportTitle: 'Podpoř Duelovky',
+		supportDescription:
+			'Duelovky jsou zdarma a bez otravných poplatků. Pokud tě hraní baví, můžeš vývoj podpořit drobným příspěvkem.',
+		supportButton: 'Podpořit na Ko-fi',
+		supportIframeTitle: 'Podpoř romantarnai na Ko-fi'
 	},
 	auth: {
 		loginTitle: 'Duelovky | Přihlášení',
