@@ -10,6 +10,9 @@
 
 	let { data }: PageProps = $props();
 
+	// Ko-fi widget is heavy (several MB of third-party JS), so it's only loaded on demand.
+	let showKofi = $state(false);
+
 	let games = $derived(
 		(data.data?.games ?? []).map((game: GamePreview) => localizeGamePreview(game, i18n.locale))
 	);
@@ -86,15 +89,26 @@
 			<div
 				class="w-full min-w-0 mx-auto rounded-md sm:bg-tertiary-600 sm:p-3 sm:shadow-2xl sm:shadow-black/60"
 			>
-				<div class="overflow-hidden rounded bg-white">
-					<iframe
-						id="kofiframe"
-						src="https://ko-fi.com/romantarnai/?hidefeed=true&widget=true&embed=true"
-						class="block h-[720px] w-full border-0"
-						title={t('home.supportIframeTitle')}
-						loading="lazy"
-					></iframe>
-				</div>
+				{#if showKofi}
+					<div class="overflow-hidden rounded bg-white">
+						<iframe
+							id="kofiframe"
+							src="https://ko-fi.com/romantarnai/?hidefeed=true&widget=true&embed=true"
+							class="block h-[720px] w-full border-0"
+							title={t('home.supportIframeTitle')}
+						></iframe>
+					</div>
+				{:else}
+					<div class="flex justify-center py-10">
+						<button
+							type="button"
+							class="variant-filled-primary btn h-12 px-8 text-base font-bold uppercase tracking-wide"
+							onclick={() => (showKofi = true)}
+						>
+							{t('home.supportButton')}
+						</button>
+					</div>
+				{/if}
 			</div>
 		</section>
 	</div>
